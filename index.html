@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -21,6 +20,9 @@
   --panel:rgba(19,20,43,.97);
   --light:#eeeaff;
   --muted:#c6c0df;
+
+  /* Altura de la zona del cielo */
+  --sky-height:48%;
 }
 
 * {
@@ -62,17 +64,6 @@ button { cursor:pointer; }
   opacity:.65;
 }
 
-/* LIENZO DE FUEGOS ARTIFICIALES */
-
-#fireworksCanvas {
-  position:fixed;
-  inset:0;
-  width:100%;
-  height:100%;
-  z-index:0;
-  pointer-events:none;
-}
-
 /* PARTÍCULAS DECORATIVAS */
 
 #particles {
@@ -90,6 +81,7 @@ button { cursor:pointer; }
   opacity:.8;
   animation:particleFall linear infinite;
   text-shadow:0 0 12px currentColor;
+  will-change:transform;
 }
 
 @keyframes particleFall {
@@ -434,6 +426,25 @@ h1,h2,h3 {
   filter:brightness(.92) saturate(1.08);
 }
 
+/*
+  LIENZO DE FUEGOS ARTIFICIALES
+
+  Está limitado a la parte superior del escenario.
+  Así, los cohetes y las explosiones no atraviesan
+  el palacio ni el personaje.
+*/
+
+#fireworksCanvas {
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:var(--sky-height);
+  z-index:0;
+  display:block;
+  pointer-events:none;
+}
+
 .castle-fallback {
   position:absolute;
   inset:0;
@@ -714,6 +725,7 @@ h1,h2,h3 {
   .dialogue-area { padding:20px; }
   .character-frame { height:42vh; }
   .panel { padding:20px; }
+  :root { --sky-height:48%; }
 
   .final-message {
     font-size:16px;
@@ -735,6 +747,7 @@ h1,h2,h3 {
   .story-character-image { max-width:62vw; }
   .dialogue-area { padding:17px; }
   .dialogue { font-size:13px; }
+  :root { --sky-height:48%; }
 
   .choices .btn {
     width:100%;
@@ -763,8 +776,6 @@ h1,h2,h3 {
 <body>
 
 <div id="stars"></div>
-
-<canvas id="fireworksCanvas" aria-hidden="true"></canvas>
 
 <div id="particles"></div>
 
@@ -947,6 +958,9 @@ h1,h2,h3 {
           alt="Palacio Imperial de Eclúmin"
           onerror="showImageError(this,'castleFallback','palacio-imperial.jpeg')"
         >
+
+        <!-- LOS FUEGOS SE DIBUJAN SOBRE EL CIELO DEL PALACIO -->
+        <canvas id="fireworksCanvas" aria-hidden="true"></canvas>
 
         <div class="castle-fallback" id="castleFallback" hidden></div>
 
@@ -1142,18 +1156,42 @@ h1,h2,h3 {
 <script>
 
 /* =========================================
-   FUEGOS ARTIFICIALES REALISTAS CON CANVAS
+   FUEGOS ARTIFICIALES OPTIMIZADOS
+   SOLO EN EL CIELO DEL PALACIO
 ========================================= */
 
 const canvas = document.getElementById('fireworksCanvas');
-const ctx = canvas.getContext('2d');
+const ctx = canvas.getContext('2d', { alpha:true });
+const sceneElement = canvas.closest('.scene');
+const storyElement = document.getElementById('story');
+
+/*
+  AJUSTES DEL ESPECTÁCULO
+
+  SKY_HEIGHT:
+  Porcentaje de la escena que ocupa el cielo.
+  Debe coincidir con --sky-height en CSS.
+
+  MAX_PARTICLES:
+  Límite de partículas simultáneas para evitar lag.
+*/
+
+const SKY_HEIGHT = 0.48;
+const MAX_ROCKETS = 2;
+const MAX_PARTICLES = 220;
+
+const DPR = Math.min(window.devicePixelRatio || 1, 1.25);
 
 let canvasWidth = 0;
 let canvasHeight = 0;
+
 let rockets = [];
 let sparks = [];
+
+let animationId = null;
+let active = false;
 let lastLaunch = 0;
-let launchInterval = 650;
+let launchInterval = 1300;
 
 const reducedMotion = window.matchMedia(
   '(prefers-reduced-motion: reduce)'
@@ -1170,139 +1208,32 @@ const fireworkColors = [
   '#ffc27d'
 ];
 
+/* MEDIDAS DEL LIENZO */
+
 function resizeCanvas() {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = canvas.getBoundingClientRect();
 
-  canvasWidth = window.innerWidth;
-  canvasHeight = window.innerHeight;
+  canvasWidth = rect.width;
+  canvasHeight = rect.height;
 
-  canvas.width = canvasWidth * dpr;
-  canvas.height = canvasHeight * dpr;
+  if (!canvasWidth || !canvasHeight) return;
 
-  canvas.style.width = canvasWidth + 'px';
-  canvas.style.height = canvasHeight + 'px';
+  canvas.width = Math.round(canvasWidth * DPR);
+  canvas.height = Math.round(canvasHeight * DPR);
 
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 }
 
-window.addEventListener('resize', resizeCanvas);
-resizeCanvas();
+const resizeObserver = new ResizeObserver(() => {
+  resizeCanvas();
+});
 
-/* COHETES */
+resizeObserver.observe(sceneElement);
 
-class Rocket {
-  constructor() {
-    this.x = canvasWidth * (0.12 + Math.random() * 0.76);
-    this.y = canvasHeight + 10;
-
-    this.targetX = canvasWidth * (0.12 + Math.random() * 0.76);
-    this.targetY = canvasHeight * (0.12 + Math.random() * 0.46);
-
-    this.vx = (this.targetX - this.x) * 0.018;
-    this.vy = -(8 + Math.random() * 3);
-
-    this.color = fireworkColors[
-      Math.floor(Math.random() * fireworkColors.length)
-    ];
-
-    this.trail = [];
-    this.exploded = false;
-  }
-
-  update() {
-    this.trail.push({x:this.x, y:this.y});
-
-    if (this.trail.length > 9) {
-      this.trail.shift();
-    }
-
-    this.x += this.vx;
-    this.y += this.vy;
-
-    this.vy += 0.035;
-
-    if (this.y <= this.targetY || this.vy >= -0.5) {
-      this.explode();
-      this.exploded = true;
-    }
-  }
-
-  draw() {
-    if (this.trail.length > 1) {
-      ctx.beginPath();
-      ctx.moveTo(this.trail[0].x, this.trail[0].y);
-
-      for (const point of this.trail) {
-        ctx.lineTo(point.x, point.y);
-      }
-
-      ctx.strokeStyle = this.color;
-      ctx.lineWidth = 2;
-      ctx.shadowBlur = 14;
-      ctx.shadowColor = this.color;
-      ctx.stroke();
-    }
-
-    ctx.beginPath();
-    ctx.arc(this.x, this.y, 2.5, 0, Math.PI * 2);
-    ctx.fillStyle = '#ffffff';
-    ctx.shadowBlur = 18;
-    ctx.shadowColor = this.color;
-    ctx.fill();
-
-    ctx.shadowBlur = 0;
-  }
-
-  explode() {
-    const amount = 90 + Math.floor(Math.random() * 65);
-    const type = Math.random();
-
-    for (let i = 0; i < amount; i++) {
-      const angle = Math.random() * Math.PI * 2;
-
-      let speed;
-
-      if (type < 0.25) {
-        speed = 2.5 + Math.random() * 1.5;
-      } else {
-        speed = 1.2 + Math.random() * 5.2;
-      }
-
-      const color = Math.random() > 0.16
-        ? this.color
-        : fireworkColors[
-            Math.floor(Math.random() * fireworkColors.length)
-          ];
-
-      sparks.push(new Spark(
-        this.x,
-        this.y,
-        Math.cos(angle) * speed,
-        Math.sin(angle) * speed,
-        color,
-        type
-      ));
-    }
-
-    /* Destellos centrales */
-
-    for (let i = 0; i < 12; i++) {
-      sparks.push(new Spark(
-        this.x,
-        this.y,
-        (Math.random() - 0.5) * 2,
-        (Math.random() - 0.5) * 2,
-        '#ffffff',
-        0.5
-      ));
-    }
-  }
-}
-
-/* PARTÍCULAS DE LA EXPLOSIÓN */
+/* PARTÍCULAS DE EXPLOSIÓN */
 
 class Spark {
-  constructor(x, y, vx, vy, color, type) {
+  constructor(x, y, vx, vy, color, type = 0) {
     this.x = x;
     this.y = y;
 
@@ -1311,24 +1242,25 @@ class Spark {
 
     this.color = color;
 
-    this.gravity = 0.055;
-    this.friction = 0.985;
+    this.gravity = type === 1 ? 0.035 : 0.055;
+    this.friction = 0.984;
 
     this.life = 1;
-    this.decay = 0.006 + Math.random() * 0.012;
+    this.decay = 0.012 + Math.random() * 0.012;
 
-    this.size = 1 + Math.random() * 2.2;
-
-    this.twinkle = Math.random() * 0.15;
-    this.type = type;
+    this.size = 1 + Math.random() * 1.5;
+    this.twinkle = Math.random() * 10;
 
     this.trail = [];
   }
 
   update() {
-    this.trail.push({x:this.x, y:this.y});
+    this.trail.push({
+      x:this.x,
+      y:this.y
+    });
 
-    if (this.trail.length > 5) {
+    if (this.trail.length > 4) {
       this.trail.shift();
     }
 
@@ -1347,81 +1279,247 @@ class Spark {
     if (this.life <= 0) return;
 
     const alpha = Math.max(0, this.life);
-    const twinkle = 0.75 + Math.sin(Date.now() * 0.018 + this.twinkle) * 0.25;
 
-    ctx.globalAlpha = alpha * twinkle;
+    ctx.globalAlpha = alpha;
 
-    /* Estela luminosa */
+    /* Estela */
 
     if (this.trail.length > 1) {
       ctx.beginPath();
-      ctx.moveTo(this.trail[0].x, this.trail[0].y);
 
-      for (const point of this.trail) {
-        ctx.lineTo(point.x, point.y);
+      ctx.moveTo(
+        this.trail[0].x,
+        this.trail[0].y
+      );
+
+      for (let i = 1; i < this.trail.length; i++) {
+        ctx.lineTo(
+          this.trail[i].x,
+          this.trail[i].y
+        );
       }
 
       ctx.strokeStyle = this.color;
-      ctx.lineWidth = this.size * 0.8;
-      ctx.shadowBlur = 8;
-      ctx.shadowColor = this.color;
+      ctx.lineWidth = this.size * 0.7;
       ctx.stroke();
     }
 
-    /* Núcleo brillante */
+    /* Núcleo de luz */
 
     ctx.beginPath();
+
     ctx.arc(
       this.x,
       this.y,
-      this.size * Math.max(0.3, alpha),
+      this.size * Math.max(.35, alpha),
       0,
       Math.PI * 2
     );
 
     ctx.fillStyle = this.color;
-    ctx.shadowBlur = 13;
-    ctx.shadowColor = this.color;
     ctx.fill();
 
     ctx.globalAlpha = 1;
-    ctx.shadowBlur = 0;
   }
 }
 
-/* LANZAMIENTO DE COHETES */
+/* COHETES */
+
+class Rocket {
+  constructor() {
+    /*
+      El cohete nace en la parte inferior del lienzo.
+      Como el lienzo solo ocupa el cielo, nunca aparece
+      desde el suelo ni atraviesa el edificio.
+    */
+
+    this.x = canvasWidth * (
+      0.12 + Math.random() * 0.76
+    );
+
+    this.y = canvasHeight + 4;
+
+    this.targetX = canvasWidth * (
+      0.12 + Math.random() * 0.76
+    );
+
+    this.targetY = canvasHeight * (
+      0.15 + Math.random() * 0.48
+    );
+
+    this.vx = (this.targetX - this.x) * 0.025;
+    this.vy = -(4.8 + Math.random() * 1.8);
+
+    this.color = fireworkColors[
+      Math.floor(Math.random() * fireworkColors.length)
+    ];
+
+    this.trail = [];
+    this.exploded = false;
+  }
+
+  update() {
+    this.trail.push({
+      x:this.x,
+      y:this.y
+    });
+
+    if (this.trail.length > 6) {
+      this.trail.shift();
+    }
+
+    this.x += this.vx;
+    this.y += this.vy;
+
+    this.vy += 0.025;
+
+    if (
+      this.y <= this.targetY ||
+      this.vy >= -0.2
+    ) {
+      this.explode();
+      this.exploded = true;
+    }
+  }
+
+  draw() {
+    if (this.trail.length > 1) {
+      ctx.beginPath();
+
+      ctx.moveTo(
+        this.trail[0].x,
+        this.trail[0].y
+      );
+
+      for (let i = 1; i < this.trail.length; i++) {
+        ctx.lineTo(
+          this.trail[i].x,
+          this.trail[i].y
+        );
+      }
+
+      ctx.strokeStyle = this.color;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+
+    ctx.beginPath();
+
+    ctx.arc(
+      this.x,
+      this.y,
+      2,
+      0,
+      Math.PI * 2
+    );
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+  }
+
+  explode() {
+    const available = MAX_PARTICLES - sparks.length;
+
+    if (available <= 0) return;
+
+    const amount = Math.min(
+      48 + Math.floor(Math.random() * 24),
+      available
+    );
+
+    const type = Math.random();
+
+    for (let i = 0; i < amount; i++) {
+      const angle = Math.random() * Math.PI * 2;
+
+      let speed;
+
+      if (type < 0.25) {
+        speed = 1.8 + Math.random() * 1.8;
+      } else {
+        speed = 1.1 + Math.random() * 3.5;
+      }
+
+      const color = Math.random() > 0.18
+        ? this.color
+        : fireworkColors[
+            Math.floor(Math.random() * fireworkColors.length)
+          ];
+
+      sparks.push(
+        new Spark(
+          this.x,
+          this.y,
+          Math.cos(angle) * speed,
+          Math.sin(angle) * speed,
+          color,
+          type
+        )
+      );
+    }
+
+    /* Pequeño destello central */
+
+    const centerAmount = Math.min(
+      8,
+      MAX_PARTICLES - sparks.length
+    );
+
+    for (let i = 0; i < centerAmount; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = Math.random() * 1.5;
+
+      sparks.push(
+        new Spark(
+          this.x,
+          this.y,
+          Math.cos(angle) * speed,
+          Math.sin(angle) * speed,
+          '#ffffff'
+        )
+      );
+    }
+  }
+}
+
+/* LANZAMIENTO */
 
 function launchRocket() {
+  if (!active) return;
+  if (rockets.length >= MAX_ROCKETS) return;
+
   rockets.push(new Rocket());
 }
 
+/* ANIMACIÓN PRINCIPAL */
+
 function animateFireworks(timestamp) {
+  if (!active) return;
 
   /*
-    En lugar de borrar completamente el lienzo,
-    aplicamos una capa oscura semitransparente.
-    Esto permite que las estelas luminosas permanezcan
-    unos instantes y produzcan un efecto más realista.
+    Borramos el lienzo en cada fotograma.
+    Evitamos el rastro oscuro permanente que podía
+    acumular trabajo y oscurecer el escenario.
   */
 
-  ctx.globalCompositeOperation = 'source-over';
+  ctx.clearRect(
+    0,
+    0,
+    canvasWidth,
+    canvasHeight
+  );
 
-  ctx.fillStyle = 'rgba(9, 11, 25, 0.18)';
-  ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+  /* Lanzamientos espaciados */
 
-  ctx.globalCompositeOperation = 'lighter';
-
-  /* Lanzamientos continuos */
-
-  if (timestamp - lastLaunch > launchInterval) {
+  if (timestamp - lastLaunch >= launchInterval) {
     launchRocket();
 
     lastLaunch = timestamp;
 
-    launchInterval = 450 + Math.random() * 550;
+    launchInterval = 1200 + Math.random() * 700;
   }
 
-  /* Actualizar cohetes */
+  /* Cohetes */
 
   for (let i = rockets.length - 1; i >= 0; i--) {
     const rocket = rockets[i];
@@ -1434,7 +1532,7 @@ function animateFireworks(timestamp) {
     }
   }
 
-  /* Actualizar partículas */
+  /* Partículas */
 
   for (let i = sparks.length - 1; i >= 0; i--) {
     const spark = sparks[i];
@@ -1447,22 +1545,81 @@ function animateFireworks(timestamp) {
     }
   }
 
-  ctx.globalCompositeOperation = 'source-over';
+  ctx.globalAlpha = 1;
 
-  requestAnimationFrame(animateFireworks);
+  animationId = requestAnimationFrame(animateFireworks);
 }
 
-/* INICIAR EL ESPECTÁCULO */
+/* INICIAR */
 
-if (!reducedMotion) {
-  for (let i = 0; i < 4; i++) {
-    setTimeout(() => launchRocket(), i * 500);
+function startFireworks() {
+  if (reducedMotion) return;
+  if (active || document.hidden) return;
+
+  resizeCanvas();
+
+  if (!canvasWidth || !canvasHeight) return;
+
+  active = true;
+  lastLaunch = 0;
+  launchInterval = 500;
+
+  animationId = requestAnimationFrame(animateFireworks);
+}
+
+/* DETENER */
+
+function stopFireworks() {
+  active = false;
+
+  if (animationId !== null) {
+    cancelAnimationFrame(animationId);
+    animationId = null;
   }
 
-  requestAnimationFrame(animateFireworks);
-} else {
-  canvas.style.display = 'none';
+  rockets = [];
+  sparks = [];
+
+  if (canvasWidth && canvasHeight) {
+    ctx.clearRect(
+      0,
+      0,
+      canvasWidth,
+      canvasHeight
+    );
+  }
 }
+
+/*
+  Los fuegos solo se activan cuando la pantalla
+  de historia está visible.
+*/
+
+const storyObserver = new IntersectionObserver(entries => {
+  const visible = entries[0].isIntersecting;
+
+  if (visible && !document.hidden) {
+    startFireworks();
+  } else {
+    stopFireworks();
+  }
+}, {
+  threshold:0.05
+});
+
+storyObserver.observe(storyElement);
+
+/* Pausar cuando el usuario cambia de pestaña */
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    stopFireworks();
+  } else if (
+    storyElement.classList.contains('active')
+  ) {
+    startFireworks();
+  }
+});
 
 /* =========================================
    CONFIGURACIÓN DE IMÁGENES
@@ -1482,14 +1639,19 @@ const STORY_CHARACTER_IMAGES = {
 };
 
 /* =========================================
-   PARTÍCULAS DECORATIVAS
+   PARTÍCULAS DECORATIVAS OPTIMIZADAS
 ========================================= */
 
 const particles = document.getElementById('particles');
 
 const particleSymbols = ['✦','✧','⋆','✺','·','✨'];
 
-for (let i = 0; i < 65; i++) {
+/*
+  Antes había 65 partículas.
+  Se reducen a 18 para aligerar la página.
+*/
+
+for (let i = 0; i < 18; i++) {
   const particle = document.createElement('span');
 
   particle.className = 'particle';
@@ -1501,7 +1663,7 @@ for (let i = 0; i < 65; i++) {
 
   particle.style.left = Math.random() * 100 + '%';
   particle.style.fontSize = (7 + Math.random() * 13) + 'px';
-  particle.style.animationDuration = (7 + Math.random() * 13) + 's';
+  particle.style.animationDuration = (10 + Math.random() * 12) + 's';
   particle.style.animationDelay = (Math.random() * 12) + 's';
 
   particle.style.color =
@@ -1560,9 +1722,19 @@ function showScreen(id) {
     target.classList.add('active');
   }
 
+  /*
+    Si abandonamos la historia, detenemos los fuegos.
+    El observador también se encarga de activarlos
+    cuando volvemos a entrar.
+  */
+
+  if (id !== 'story') {
+    stopFireworks();
+  }
+
   window.scrollTo({
-    top: 0,
-    behavior: 'smooth'
+    top:0,
+    behavior:'smooth'
   });
 }
 
@@ -1571,8 +1743,8 @@ function showScreen(id) {
 ========================================= */
 
 let visitor = {
-  name: 'Viajero',
-  species: 'visitante'
+  name:'Viajero',
+  species:'visitante'
 };
 
 /* =========================================
@@ -1622,45 +1794,45 @@ function personalizeText(text) {
 
 const expressions = {
   neutral: {
-    className: 'expression-neutral',
-    caption: 'Eclúmina te observa con curiosidad.',
-    image: STORY_CHARACTER_IMAGES.neutral
+    className:'expression-neutral',
+    caption:'Eclúmina te observa con curiosidad.',
+    image:STORY_CHARACTER_IMAGES.neutral
   },
 
   enthusiasm: {
-    className: 'expression-happy',
-    caption: 'Eclúmina sonríe con entusiasmo.',
-    image: STORY_CHARACTER_IMAGES.enthusiasm
+    className:'expression-happy',
+    caption:'Eclúmina sonríe con entusiasmo.',
+    image:STORY_CHARACTER_IMAGES.enthusiasm
   },
 
   surprised: {
-    className: 'expression-surprised',
-    caption: 'Eclúmina abre los ojos con sorpresa.',
-    image: STORY_CHARACTER_IMAGES.surprised
+    className:'expression-surprised',
+    caption:'Eclúmina abre los ojos con sorpresa.',
+    image:STORY_CHARACTER_IMAGES.surprised
   },
 
   curious: {
-    className: 'expression-curious',
-    caption: 'Eclúmina inclina ligeramente la cabeza, interesada en conocerte.',
-    image: STORY_CHARACTER_IMAGES.curious
+    className:'expression-curious',
+    caption:'Eclúmina inclina ligeramente la cabeza, interesada en conocerte.',
+    image:STORY_CHARACTER_IMAGES.curious
   },
 
   serene: {
-    className: 'expression-serious',
-    caption: 'Eclúmina adopta una expresión serena.',
-    image: STORY_CHARACTER_IMAGES.serene
+    className:'expression-serious',
+    caption:'Eclúmina adopta una expresión serena.',
+    image:STORY_CHARACTER_IMAGES.serene
   },
 
   delicate: {
-    className: 'expression-delicate',
-    caption: 'Su mirada se vuelve más delicada.',
-    image: STORY_CHARACTER_IMAGES.delicate
+    className:'expression-delicate',
+    caption:'Su mirada se vuelve más delicada.',
+    image:STORY_CHARACTER_IMAGES.delicate
   },
 
   warm: {
-    className: 'expression-warm',
-    caption: 'Eclúmina te mira con calidez.',
-    image: STORY_CHARACTER_IMAGES.warm
+    className:'expression-warm',
+    caption:'Eclúmina te mira con calidez.',
+    image:STORY_CHARACTER_IMAGES.warm
   }
 };
 
@@ -1718,222 +1890,222 @@ function beginStory() {
 const scenes = {
 
   arrival: {
-    label: 'El reino de Eclúmin',
-    expression: 'surprised',
-    speaker: 'Eclúmina',
+    label:'El reino de Eclúmin',
+    expression:'surprised',
+    speaker:'Eclúmina',
 
     text:
       'Vaya... parece que tenemos una visita inesperada.\n\nBienvenido a Eclúmin, {nombre}. Has llegado en una noche bastante especial.',
 
-    choices: [
-      { text: '¡Es un lugar precioso!', next: 'beautiful' },
-      { text: '¿Dónde estoy exactamente?', next: 'where' }
+    choices:[
+      { text:'¡Es un lugar precioso!', next:'beautiful' },
+      { text:'¿Dónde estoy exactamente?', next:'where' }
     ]
   },
 
   beautiful: {
-    label: 'El reino de Eclúmin',
-    expression: 'enthusiasm',
-    speaker: 'Eclúmina',
+    label:'El reino de Eclúmin',
+    expression:'enthusiasm',
+    speaker:'Eclúmina',
 
     text:
       'Me alegra que te guste, {nombre}. Este lugar guarda innumerables historias, y cada rincón tiene algo que contar.',
 
-    choices: [
-      { text: '¿Qué clase de historias?', next: 'universe' },
-      { text: '¿Tú eres la encargada de este lugar?', next: 'sovereign' }
+    choices:[
+      { text:'¿Qué clase de historias?', next:'universe' },
+      { text:'¿Tú eres la encargada de este lugar?', next:'sovereign' }
     ]
   },
 
   where: {
-    label: 'El reino de Eclúmin',
-    expression: 'curious',
-    speaker: 'Eclúmina',
+    label:'El reino de Eclúmin',
+    expression:'curious',
+    speaker:'Eclúmina',
 
     text:
       'Te encuentras en Eclúmin, un universo donde distintos mundos, seres e historias coexisten. Un lugar que nunca deja de transformarse.\n\nY por lo que veo, tú eres {especie}, ¿verdad?',
 
-    choices: [
-      { text: '¿Y tú eres la encargada de todo esto?', next: 'sovereign' },
-      { text: 'Me gustaría conocer esos mundos.', next: 'worlds' }
+    choices:[
+      { text:'¿Y tú eres la encargada de todo esto?', next:'sovereign' },
+      { text:'Me gustaría conocer esos mundos.', next:'worlds' }
     ]
   },
 
   universe: {
-    label: 'Un universo de posibilidades',
-    expression: 'warm',
-    speaker: 'Eclúmina',
+    label:'Un universo de posibilidades',
+    expression:'warm',
+    speaker:'Eclúmina',
 
     text:
       'Existen mundos distintos, personajes con sus propias historias y lugares que quizá todavía no has descubierto.\n\nY aunque cada uno tiene su propia esencia, todos forman parte de algo mucho más grande.',
 
-    choices: [
-      { text: '¿Y tú eres la encargada de todo esto?', next: 'sovereign' },
-      { text: 'Me gustaría conocer esos mundos.', next: 'worlds' }
+    choices:[
+      { text:'¿Y tú eres la encargada de todo esto?', next:'sovereign' },
+      { text:'Me gustaría conocer esos mundos.', next:'worlds' }
     ]
   },
 
   sovereign: {
-    label: 'La soberana de Eclúmin',
-    expression: 'serene',
-    speaker: 'Eclúmina',
+    label:'La soberana de Eclúmin',
+    expression:'serene',
+    speaker:'Eclúmina',
 
     text:
       'Soy Eclúmina, Emperatriz y Soberana Suprema de este universo. Eclúmin es mi esencia, y su existencia está ligada a la mía.',
 
-    choices: [
-      { text: 'Es un honor conocerte.', next: 'newyear' },
-      { text: 'Me gustaría conocer más de Eclúmin.', next: 'worlds' }
+    choices:[
+      { text:'Es un honor conocerte.', next:'newyear' },
+      { text:'Me gustaría conocer más de Eclúmin.', next:'worlds' }
     ]
   },
 
   worlds: {
-    label: 'Un universo de posibilidades',
-    expression: 'enthusiasm',
-    speaker: 'Eclúmina',
+    label:'Un universo de posibilidades',
+    expression:'enthusiasm',
+    speaker:'Eclúmina',
 
     text:
       'Entonces espero que tengas curiosidad, {nombre}. Aquí siempre habrá algo nuevo por descubrir. Después de todo, una historia nunca termina cuando aparece una nueva puerta.',
 
-    choices: [
-      { text: 'Quiero seguir descubriendo.', next: 'newyear' }
+    choices:[
+      { text:'Quiero seguir descubriendo.', next:'newyear' }
     ]
   },
 
   newyear: {
-    label: 'Una noche especial',
-    expression: 'warm',
-    speaker: 'Eclúmina',
+    label:'Una noche especial',
+    expression:'warm',
+    speaker:'Eclúmina',
 
     text:
       'Pero dejemos las presentaciones por un momento. Hoy no es una noche cualquiera.\n\nEstamos a punto de despedir un año y recibir uno nuevo. Una noche en la que las luces iluminan el cielo y cada persona guarda, a su manera, un deseo para lo que está por venir.',
 
-    choices: [
-      { text: '¡Me encantan las celebraciones!', next: 'celebration' },
-      { text: '¿Qué significa esta fecha para ti?', next: 'meaning' }
+    choices:[
+      { text:'¡Me encantan las celebraciones!', next:'celebration' },
+      { text:'¿Qué significa esta fecha para ti?', next:'meaning' }
     ]
   },
 
   celebration: {
-    label: 'La celebración de Eclúmin',
-    expression: 'enthusiasm',
-    speaker: 'Eclúmina',
+    label:'La celebración de Eclúmin',
+    expression:'enthusiasm',
+    speaker:'Eclúmina',
 
     text:
       '¡Ja, ja! Veo que tienes entusiasmo, {nombre}.\n\nEn Eclúmin también nos preparamos para recibir este nuevo ciclo. Hay luces, música, fuegos artificiales y muchas razones para compartir un momento especial.',
 
-    choices: [
-      { text: '¡Quiero verlo todo!', next: 'memories' }
+    choices:[
+      { text:'¡Quiero verlo todo!', next:'memories' }
     ]
   },
 
   meaning: {
-    label: 'El significado de un nuevo comienzo',
-    expression: 'serene',
-    speaker: 'Eclúmina',
+    label:'El significado de un nuevo comienzo',
+    expression:'serene',
+    speaker:'Eclúmina',
 
     text:
       'Para mí, esta fecha representa mucho más que cambiar un número en el calendario.\n\nEs una oportunidad para detenernos un instante, mirar el camino recorrido y reconocer que, a pesar de todo, seguimos aquí.',
 
-    choices: [
-      { text: '¿Y qué piensas del año que termina?', next: 'past' },
-      { text: '¿Qué esperas del nuevo año?', next: 'future' }
+    choices:[
+      { text:'¿Y qué piensas del año que termina?', next:'past' },
+      { text:'¿Qué esperas del nuevo año?', next:'future' }
     ]
   },
 
   past: {
-    label: 'Los recuerdos del camino',
-    expression: 'delicate',
-    speaker: 'Eclúmina',
+    label:'Los recuerdos del camino',
+    expression:'delicate',
+    speaker:'Eclúmina',
 
     text:
       'Cada año deja algo en nosotros. Hay momentos que nos hacen sonreír, otros que preferiríamos olvidar y algunos que todavía intentamos comprender.\n\nPero incluso las experiencias difíciles pueden enseñarnos algo sobre nosotros mismos.',
 
-    choices: [
-      { text: 'Es cierto. No todo fue sencillo.', next: 'memories' },
-      { text: 'Quiero pensar en lo que viene.', next: 'future' }
+    choices:[
+      { text:'Es cierto. No todo fue sencillo.', next:'memories' },
+      { text:'Quiero pensar en lo que viene.', next:'future' }
     ]
   },
 
   future: {
-    label: 'Lo que está por venir',
-    expression: 'curious',
-    speaker: 'Eclúmina',
+    label:'Lo que está por venir',
+    expression:'curious',
+    speaker:'Eclúmina',
 
     text:
       'Espero que el nuevo año traiga oportunidades, descubrimientos y momentos que valga la pena recordar.\n\nPero también deseo que cada persona aprenda a tratarse con paciencia. No hay necesidad de tener toda la vida resuelta desde el primer día.',
 
-    choices: [
-      { text: 'Me gustaría recordar eso.', next: 'memories' }
+    choices:[
+      { text:'Me gustaría recordar eso.', next:'memories' }
     ]
   },
 
   memories: {
-    label: 'Un año de historias',
-    expression: 'warm',
-    speaker: 'Eclúmina',
+    label:'Un año de historias',
+    expression:'warm',
+    speaker:'Eclúmina',
 
     text:
       '¿Sabes? A veces nos concentramos tanto en lo que nos falta por conseguir que olvidamos todo lo que hemos recorrido.\n\nQuizá no cumpliste todos tus propósitos. Quizá las cosas tomaron un rumbo diferente al que imaginabas. Y eso no significa que hayas fracasado.\n\nTambién mereces reconocer tus pequeños avances.',
 
-    choices: [
-      { text: 'Nunca lo había pensado así.', next: 'reflection' },
-      { text: '¿Y si tengo miedo de comenzar otra vez?', next: 'fear' }
+    choices:[
+      { text:'Nunca lo había pensado así.', next:'reflection' },
+      { text:'¿Y si tengo miedo de comenzar otra vez?', next:'fear' }
     ]
   },
 
   fear: {
-    label: 'Los nuevos comienzos',
-    expression: 'delicate',
-    speaker: 'Eclúmina',
+    label:'Los nuevos comienzos',
+    expression:'delicate',
+    speaker:'Eclúmina',
 
     text:
       'Es comprensible sentir miedo ante lo desconocido, {nombre}.\n\nComenzar de nuevo no significa que debas olvidar lo vivido. Puedes llevar contigo tus aprendizajes, tus recuerdos y todo aquello que te ha ayudado a convertirte en quien eres.\n\nNo tienes que avanzar de golpe. Un paso también cuenta.',
 
-    choices: [
-      { text: 'Gracias, necesitaba escuchar eso.', next: 'reflection' }
+    choices:[
+      { text:'Gracias, necesitaba escuchar eso.', next:'reflection' }
     ]
   },
 
   reflection: {
-    label: 'Una pausa antes de medianoche',
-    expression: 'warm',
-    speaker: 'Eclúmina',
+    label:'Una pausa antes de medianoche',
+    expression:'warm',
+    speaker:'Eclúmina',
 
     text:
       'Me alegra que hayamos podido compartir esta conversación, {nombre}.\n\nAntes de que termine esta noche, quisiera preguntarte algo: si pudieras pedir un deseo para este nuevo año, ¿qué sería?',
 
-    choices: [
-      { text: 'Ser feliz y encontrar tranquilidad.', next: 'wish' },
-      { text: 'Cumplir mis sueños y metas.', next: 'wish' },
-      { text: 'Que las personas que quiero estén bien.', next: 'wish' },
-      { text: 'Tener la oportunidad de empezar de nuevo.', next: 'wish' }
+    choices:[
+      { text:'Ser feliz y encontrar tranquilidad.', next:'wish' },
+      { text:'Cumplir mis sueños y metas.', next:'wish' },
+      { text:'Que las personas que quiero estén bien.', next:'wish' },
+      { text:'Tener la oportunidad de empezar de nuevo.', next:'wish' }
     ]
   },
 
   wish: {
-    label: 'Un deseo para el nuevo año',
-    expression: 'enthusiasm',
-    speaker: 'Eclúmina',
+    label:'Un deseo para el nuevo año',
+    expression:'enthusiasm',
+    speaker:'Eclúmina',
 
     text:
       'Es un deseo muy especial.\n\nOjalá encuentres motivos para sonreír, fuerza para afrontar los días difíciles y personas con quienes puedas compartir tanto tus alegrías como tus preocupaciones.\n\nY recuerda: tus sueños merecen esfuerzo, pero tú también mereces descansar durante el camino.',
 
-    choices: [
-      { text: '¿Tienes algún deseo para mí?', next: 'farewell' }
+    choices:[
+      { text:'¿Tienes algún deseo para mí?', next:'farewell' }
     ]
   },
 
   farewell: {
-    label: 'Antes de despedir el año',
-    expression: 'warm',
-    speaker: 'Eclúmina',
+    label:'Antes de despedir el año',
+    expression:'warm',
+    speaker:'Eclúmina',
 
     text:
       'Por supuesto, {nombre}.\n\nDeseo que nunca pierdas tu esencia, que encuentres la valentía para perseguir aquello que te importa y que no olvides lo mucho que puede significar tu presencia en la vida de alguien.\n\nY, sobre todo, deseo que este nuevo capítulo te permita descubrir nuevas razones para seguir adelante.\n\nAhora sí... ¡creo que ha llegado el momento de recibir el nuevo año!',
 
-    choices: [
-      { text: '¡Feliz Año Nuevo, Eclúmina!', next: 'final' }
+    choices:[
+      { text:'¡Feliz Año Nuevo, Eclúmina!', next:'final' }
     ]
   }
 
