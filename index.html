@@ -694,12 +694,29 @@ h1,h2,h3 {
 }
 
 .final-message {
-  max-width:680px;
+  max-width:760px;
   margin:25px auto;
   line-height:2;
   color:#e4dff2;
   font-family:'Playfair Display',serif;
   font-size:17px;
+  text-align:left;
+}
+
+.final-message p {
+  margin-bottom:22px;
+}
+
+.final-message p:last-child {
+  margin-bottom:0;
+}
+
+.final-highlight {
+  color:var(--gold);
+  font-style:italic;
+  text-align:center;
+  font-size:20px;
+  padding:12px 0;
 }
 
 .signature {
@@ -731,6 +748,11 @@ h1,h2,h3 {
   .dialogue-area { padding:20px; }
   .character-frame { height:42vh; }
   .panel { padding:20px; }
+
+  .final-message {
+    font-size:16px;
+    line-height:1.9;
+  }
 }
 
 @media(max-width:420px) {
@@ -751,6 +773,14 @@ h1,h2,h3 {
   .choices .btn {
     width:100%;
     margin:4px 0;
+  }
+
+  .final-message {
+    font-size:15px;
+  }
+
+  .final-highlight {
+    font-size:18px;
   }
 }
 
@@ -1017,71 +1047,92 @@ h1,h2,h3 {
 
     <div class="final-message">
 
-      Un año termina y otro comienza. Quizá llegas a este
-      momento con una sonrisa, con muchos sueños por cumplir
-      o con recuerdos que todavía pesan en tu corazón.
+      <p>
+        Hay años que llegan como un regalo y otros que nos enseñan
+        cuánto podemos soportar. Algunos nos dejan recuerdos que
+        quisiéramos conservar para siempre; otros, silencios,
+        ausencias y preguntas que quizá todavía no sabemos responder.
+      </p>
 
-      <br><br>
+      <p>
+        Pero, independientemente de lo que hayas vivido, quiero que
+        recuerdes algo: una historia no pierde su belleza por haber
+        atravesado capítulos difíciles.
+      </p>
 
-      No importa cómo haya sido tu año. No tienes que
-      avergonzarte de las cosas que no conseguiste,
-      de los caminos que no pudiste recorrer ni de las
-      veces que sentiste que no avanzabas.
+      <p>
+        Si este año te dejó heridas, deseo que el que comienza te
+        permita encontrar calma, recuperar poco a poco tu sonrisa
+        y descubrir que todavía existen momentos hermosos esperándote.
+      </p>
 
-      <br><br>
+      <p>
+        Si tuviste que despedirte de alguien o de algo que significaba
+        mucho para ti, espero que encuentres consuelo en los recuerdos
+        y que, con el tiempo, puedas comprender que aquello que fue
+        importante nunca deja de tener un lugar en nuestra historia.
+        Hay presencias que, aunque ya no podamos abrazar,
+        permanecen de otras maneras.
+      </p>
 
-      No todos los años son para conquistar grandes metas.
-      Algunos son para aprender, otros para sanar,
-      otros para descubrir quiénes somos y otros,
-      simplemente, para resistir.
+      <p>
+        Y si este año estuvo lleno de alegrías, sueños cumplidos y
+        momentos inolvidables, deseo que el siguiente te sorprenda
+        todavía más, que multiplique tus motivos para sonreír y te
+        permita vivir experiencias que ni siquiera imaginabas.
+      </p>
 
-      <br><br>
+      <p>
+        No importa si comienzas este nuevo capítulo con grandes
+        ilusiones, con incertidumbre o simplemente con el deseo de
+        que las cosas sean un poquito mejores. No tienes que tener
+        todas las respuestas, ni demostrarle nada a nadie.
+        Cada quien tiene su propio ritmo, su propio camino
+        y su manera de florecer.
+      </p>
 
-      Recuerda que no tienes que convertirte en alguien
-      diferente cuando el calendario cambia. Puedes
-      comenzar de nuevo a tu propio ritmo.
+      <p>
+        Ojalá nunca olvides que todavía quedan lugares por descubrir,
+        personas por conocer, sueños por alcanzar y recuerdos que
+        aún no existen, pero que algún día podrían convertirse
+        en tus favoritos.
+      </p>
 
-      <br><br>
+      <p class="final-highlight">
+        Y cuando los días no sean tan luminosos, recuerda que
+        no necesitas brillar todo el tiempo para seguir siendo luz.
+      </p>
 
-      Deseo que este nuevo año te regale momentos
-      que merezcan convertirse en recuerdos, personas
-      que hagan más bonito tu camino, oportunidades
-      para crecer y razones para seguir brillando.
+      <p>
+        Gracias por haber llegado hasta aquí. Gracias por cruzar
+        este portal y permitirme compartir contigo un pequeño
+        fragmento de este universo.
+      </p>
 
-      <br><br>
+      <p>
+        Deseo de corazón que este nuevo año sea amable contigo,
+        que te regale motivos para quedarte, fuerzas para continuar
+        y momentos que te recuerden lo bonito que puede ser estar aquí.
+      </p>
 
-      Y si algún día la oscuridad parece demasiado grande,
-      no olvides que incluso una pequeña luz puede
-      hacer la diferencia.
-
-      <br><br>
-
-      Gracias por haber cruzado este portal.
-      Gracias por permitirme compartir contigo una parte
-      de este universo y, sobre todo, gracias por formar
-      parte de Eclúmin.
-
-      <br><br>
-
-      Espero que sigas aquí, acompañándonos en los
-      nuevos mundos, historias y aventuras que todavía
-      nos esperan.
-
-      <br><br>
-
-      Que este nuevo capítulo de tu historia esté lleno
-      de magia, amor, empatía y momentos inolvidables.
-
-      <br><br>
-
-      ¡Que tengas un maravilloso Año Nuevo!
+      <p>
+        Y recuerda: siempre tendrás un lugar al que volver.
+        En Eclúmin, tu historia también forma parte de este universo.
+      </p>
 
     </div>
 
-    <p class="signature">Con cariño, Eclúmina.</p>
+    <div class="ornament">✦ ─── ✧ ─── ✦</div>
+
+    <p class="signature">
+      Con todo mi cariño,<br>
+      Eclúmina. 💙
+    </p>
 
     <p class="character-title">
-      💙 Gracias por formar parte de Eclúmin 💙
+      🌑 🌕 💙 🖤 ✨
+      <br>
+      Gracias por formar parte de esta hermosa familia.
     </p>
 
     <button class="btn" onclick="showScreen('menu')">
