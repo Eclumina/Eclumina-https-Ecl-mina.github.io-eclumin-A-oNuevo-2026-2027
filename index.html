@@ -29,9 +29,7 @@
   padding:0;
 }
 
-html {
-  scroll-behavior:smooth;
-}
+html { scroll-behavior:smooth; }
 
 body {
   min-height:100vh;
@@ -44,13 +42,8 @@ body {
   overflow-x:hidden;
 }
 
-button,input,select {
-  font-family:inherit;
-}
-
-button {
-  cursor:pointer;
-}
+button,input,select { font-family:inherit; }
+button { cursor:pointer; }
 
 /* FONDO */
 
@@ -128,19 +121,10 @@ button {
 }
 
 @keyframes firework {
-  0% {
-    opacity:0;
-    transform:scale(.1);
-  }
-  15% {opacity:1;}
-  70% {
-    opacity:.8;
-    transform:scale(1.2);
-  }
-  100% {
-    opacity:0;
-    transform:scale(1.6);
-  }
+  0% { opacity:0; transform:scale(.1); }
+  15% { opacity:1; }
+  70% { opacity:.8; transform:scale(1.2); }
+  100% { opacity:0; transform:scale(1.6); }
 }
 
 /* PANTALLAS */
@@ -158,19 +142,11 @@ button {
   animation:appear .7s ease;
 }
 
-.screen.active {
-  display:flex;
-}
+.screen.active { display:flex; }
 
 @keyframes appear {
-  from {
-    opacity:0;
-    transform:translateY(12px);
-  }
-  to {
-    opacity:1;
-    transform:translateY(0);
-  }
+  from { opacity:0; transform:translateY(12px); }
+  to { opacity:1; transform:translateY(0); }
 }
 
 .content {
@@ -279,8 +255,7 @@ h1,h2,h3 {
 /* BIENVENIDA */
 
 .menu-scene {
-  background:
-    radial-gradient(ellipse at center,#39345f 0%,#171a35 50%,#090b19 100%);
+  background:radial-gradient(ellipse at center,#39345f 0%,#171a35 50%,#090b19 100%);
 }
 
 .menu-emblem {
@@ -329,8 +304,7 @@ h1,h2,h3 {
   letter-spacing:1px;
 }
 
-.field input,
-.field select {
+.field input,.field select {
   width:100%;
   padding:14px;
   color:#f0eaff;
@@ -341,15 +315,12 @@ h1,h2,h3 {
   font-size:14px;
 }
 
-.field input:focus,
-.field select:focus {
+.field input:focus,.field select:focus {
   border-color:var(--blue);
   box-shadow:0 0 12px #91caff33;
 }
 
-.field select option {
-  background:#171a35;
-}
+.field select option { background:#171a35; }
 
 .creator-note {
   margin-top:20px;
@@ -432,30 +403,18 @@ h1,h2,h3 {
 }
 
 @keyframes characterEnter {
-  from {
-    opacity:0;
-    transform:translateY(35px) scale(.94);
-  }
-  to {
-    opacity:1;
-    transform:translateY(0) scale(1);
-  }
+  from { opacity:0; transform:translateY(35px) scale(.94); }
+  to { opacity:1; transform:translateY(0) scale(1); }
 }
 
 @keyframes floating {
-  0%,100% {transform:translateY(0);}
-  50% {transform:translateY(-8px);}
+  0%,100% { transform:translateY(0); }
+  50% { transform:translateY(-8px); }
 }
 
 @keyframes auraPulse {
-  0%,100% {
-    opacity:.55;
-    transform:scale(.95);
-  }
-  50% {
-    opacity:1;
-    transform:scale(1.08);
-  }
+  0%,100% { opacity:.55; transform:scale(.95); }
+  50% { opacity:1; transform:scale(1.08); }
 }
 
 /* HISTORIA */
@@ -576,12 +535,7 @@ h1,h2,h3 {
   height:65px;
   max-width:100%;
   border-radius:50%;
-  background:radial-gradient(
-    ellipse,
-    #a58bff45,
-    #a58bff18 45%,
-    transparent 75%
-  );
+  background:radial-gradient(ellipse,#a58bff45,#a58bff18 45%,transparent 75%);
   filter:blur(13px);
 }
 
@@ -642,38 +596,38 @@ h1,h2,h3 {
 }
 
 @keyframes characterBreathing {
-  0%,100% {transform:scale(1);}
-  50% {transform:scale(1.008);}
+  0%,100% { transform:scale(1); }
+  50% { transform:scale(1.008); }
 }
 
 @keyframes happyMovement {
-  0%,100% {transform:scale(1) rotate(0);}
-  50% {transform:scale(1.012) rotate(1deg);}
+  0%,100% { transform:scale(1) rotate(0); }
+  50% { transform:scale(1.012) rotate(1deg); }
 }
 
 @keyframes surprisedMovement {
-  0%,100% {transform:scale(1);}
-  50% {transform:scale(1.035);}
+  0%,100% { transform:scale(1); }
+  50% { transform:scale(1.035); }
 }
 
 @keyframes seriousMovement {
-  0%,100% {transform:scale(1);}
-  50% {transform:scale(.997);}
+  0%,100% { transform:scale(1); }
+  50% { transform:scale(.997); }
 }
 
 @keyframes sadMovement {
-  0%,100% {transform:scale(1) rotate(0);}
-  50% {transform:scale(.995) rotate(-.5deg);}
+  0%,100% { transform:scale(1) rotate(0); }
+  50% { transform:scale(.995) rotate(-.5deg); }
 }
 
 @keyframes warmMovement {
-  0%,100% {transform:scale(1);}
-  50% {transform:scale(1.015);}
+  0%,100% { transform:scale(1); }
+  50% { transform:scale(1.015); }
 }
 
 @keyframes curiousMovement {
-  0%,100% {transform:scale(1) rotate(0);}
-  50% {transform:scale(1.008) rotate(-.6deg);}
+  0%,100% { transform:scale(1) rotate(0); }
+  50% { transform:scale(1.008) rotate(-.6deg); }
 }
 
 /* DIÁLOGOS */
@@ -696,9 +650,7 @@ h1,h2,h3 {
   margin-bottom:13px;
 }
 
-.dialogue-box {
-  width:100%;
-}
+.dialogue-box { width:100%; }
 
 .speaker {
   font-family:'Cinzel',serif;
@@ -733,9 +685,7 @@ h1,h2,h3 {
   gap:5px;
 }
 
-.choices .btn {
-  font-size:12px;
-}
+.choices .btn { font-size:12px; }
 
 /* FINAL */
 
@@ -768,73 +718,35 @@ h1,h2,h3 {
 /* RESPONSIVE */
 
 @media(max-width:750px) {
-  .screen {
-    padding:25px 12px;
-  }
-
-  .story-content {
-    width:100%;
-  }
+  .screen { padding:25px 12px; }
+  .story-content { width:100%; }
 
   .scene {
     aspect-ratio:4/3;
     min-height:360px;
   }
 
-  .story-character {
-    height:72%;
-  }
-
-  .story-character-image {
-    max-width:55vw;
-  }
-
-  .dialogue-area {
-    padding:20px;
-  }
-
-  .character-frame {
-    height:42vh;
-  }
-
-  .panel {
-    padding:20px;
-  }
+  .story-character { height:72%; }
+  .story-character-image { max-width:55vw; }
+  .dialogue-area { padding:20px; }
+  .character-frame { height:42vh; }
+  .panel { padding:20px; }
 }
 
 @media(max-width:420px) {
-  .main-title {
-    letter-spacing:4px;
-  }
-
-  .btn {
-    padding:12px 18px;
-  }
-
-  .eyebrow {
-    letter-spacing:2px;
-  }
+  .main-title { letter-spacing:4px; }
+  .btn { padding:12px 18px; }
+  .eyebrow { letter-spacing:2px; }
 
   .scene {
     aspect-ratio:4/3;
     min-height:330px;
   }
 
-  .story-character {
-    height:70%;
-  }
-
-  .story-character-image {
-    max-width:62vw;
-  }
-
-  .dialogue-area {
-    padding:17px;
-  }
-
-  .dialogue {
-    font-size:13px;
-  }
+  .story-character { height:70%; }
+  .story-character-image { max-width:62vw; }
+  .dialogue-area { padding:17px; }
+  .dialogue { font-size:13px; }
 
   .choices .btn {
     width:100%;
@@ -842,7 +754,7 @@ h1,h2,h3 {
   }
 }
 
-/* ACCESIBILIDAD: REDUCIR MOVIMIENTO */
+/* ACCESIBILIDAD */
 
 @media(prefers-reduced-motion:reduce) {
   *,
@@ -1038,9 +950,9 @@ h1,h2,h3 {
 
         <img
           class="castle-image"
-          src="https://raw.githubusercontent.com/Eclumina/Eclumina-https-Ecl-mina.github.io-eclumin-A-oNuevo-2026-2027/main/palacio-imperial.png"
+          src="https://raw.githubusercontent.com/Eclumina/Eclumina-https-Ecl-mina.github.io-eclumin-A-oNuevo-2026-2027/main/palacio-imperial.jpeg"
           alt="Palacio Imperial de Eclúmin"
-          onerror="showImageError(this,'castleFallback','palacio-imperial.png')"
+          onerror="showImageError(this,'castleFallback','palacio-imperial.jpeg')"
         >
 
         <div class="castle-fallback" id="castleFallback" hidden></div>
@@ -1235,7 +1147,8 @@ const STORY_CHARACTER_IMAGES = {
 
   delicate: IMAGE_BASE + 'eclumina-mira%20m%C3%A1s%20delicada.png',
 
-  serene: IMAGE_BASE + 'eclumina-expresi%C3%B3n%20serena.png'
+  /* Imagen provisional hasta que se agregue la expresión serena */
+  serene: IMAGE_BASE + 'eclumina-historia.png'
 };
 
 /* =========================================
@@ -1842,9 +1755,7 @@ const scenes = {
 function renderScene(sceneId) {
 
   if(sceneId==='final') {
-
     showScreen('final');
-
     return;
   }
 
@@ -1872,9 +1783,7 @@ function renderScene(sceneId) {
     const button=document.createElement('button');
 
     button.className='btn';
-
     button.type='button';
-
     button.textContent=choice.text;
 
     button.onclick=() => {
