@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#090b19">
+<meta name="description" content="Una experiencia interactiva de Año Nuevo en Eclúmin. Un nuevo comienzo, nuevas historias y un universo lleno de posibilidades.">
 <title>Eclúmin | Un nuevo comienzo</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,6 +29,10 @@
   padding:0;
 }
 
+html {
+  scroll-behavior:smooth;
+}
+
 body {
   min-height:100vh;
   color:var(--light);
@@ -39,8 +44,13 @@ body {
   overflow-x:hidden;
 }
 
-button,input,select {font-family:inherit;}
-button {cursor:pointer;}
+button,input,select {
+  font-family:inherit;
+}
+
+button {
+  cursor:pointer;
+}
 
 /* FONDO */
 
@@ -77,7 +87,9 @@ button {cursor:pointer;}
 }
 
 @keyframes particleFall {
-  to {transform:translateY(110vh) translateX(35px) rotate(360deg);}
+  to {
+    transform:translateY(110vh) translateX(35px) rotate(360deg);
+  }
 }
 
 /* FUEGOS ARTIFICIALES */
@@ -116,10 +128,19 @@ button {cursor:pointer;}
 }
 
 @keyframes firework {
-  0% {opacity:0;transform:scale(.1);}
+  0% {
+    opacity:0;
+    transform:scale(.1);
+  }
   15% {opacity:1;}
-  70% {opacity:.8;transform:scale(1.2);}
-  100% {opacity:0;transform:scale(1.6);}
+  70% {
+    opacity:.8;
+    transform:scale(1.2);
+  }
+  100% {
+    opacity:0;
+    transform:scale(1.6);
+  }
 }
 
 /* PANTALLAS */
@@ -137,11 +158,19 @@ button {cursor:pointer;}
   animation:appear .7s ease;
 }
 
-.screen.active {display:flex;}
+.screen.active {
+  display:flex;
+}
 
 @keyframes appear {
-  from {opacity:0;transform:translateY(12px);}
-  to {opacity:1;transform:translateY(0);}
+  from {
+    opacity:0;
+    transform:translateY(12px);
+  }
+  to {
+    opacity:1;
+    transform:translateY(0);
+  }
 }
 
 .content {
@@ -213,6 +242,11 @@ h1,h2,h3 {
   transform:translateY(-3px);
 }
 
+.btn:focus-visible {
+  outline:2px solid var(--blue);
+  outline-offset:4px;
+}
+
 .btn.secondary {
   border-color:#827ba9;
   background:rgba(15,18,42,.75);
@@ -258,7 +292,10 @@ h1,h2,h3 {
 }
 
 @keyframes emblemGlow {
-  50% {transform:scale(1.12);text-shadow:0 0 45px #e9cf91;}
+  50% {
+    transform:scale(1.12);
+    text-shadow:0 0 45px #e9cf91;
+  }
 }
 
 /* REGISTRO */
@@ -292,7 +329,8 @@ h1,h2,h3 {
   letter-spacing:1px;
 }
 
-.field input,.field select {
+.field input,
+.field select {
   width:100%;
   padding:14px;
   color:#f0eaff;
@@ -303,12 +341,15 @@ h1,h2,h3 {
   font-size:14px;
 }
 
-.field input:focus,.field select:focus {
+.field input:focus,
+.field select:focus {
   border-color:var(--blue);
   box-shadow:0 0 12px #91caff33;
 }
 
-.field select option {background:#171a35;}
+.field select option {
+  background:#171a35;
+}
 
 .creator-note {
   margin-top:20px;
@@ -391,8 +432,14 @@ h1,h2,h3 {
 }
 
 @keyframes characterEnter {
-  from {opacity:0;transform:translateY(35px) scale(.94);}
-  to {opacity:1;transform:translateY(0) scale(1);}
+  from {
+    opacity:0;
+    transform:translateY(35px) scale(.94);
+  }
+  to {
+    opacity:1;
+    transform:translateY(0) scale(1);
+  }
 }
 
 @keyframes floating {
@@ -401,8 +448,14 @@ h1,h2,h3 {
 }
 
 @keyframes auraPulse {
-  0%,100% {opacity:.55;transform:scale(.95);}
-  50% {opacity:1;transform:scale(1.08);}
+  0%,100% {
+    opacity:.55;
+    transform:scale(.95);
+  }
+  50% {
+    opacity:1;
+    transform:scale(1.08);
+  }
 }
 
 /* HISTORIA */
@@ -488,10 +541,15 @@ h1,h2,h3 {
   width:100%;
   height:12%;
   pointer-events:none;
-  background:linear-gradient(to bottom,transparent,rgba(12,14,34,.16) 35%,rgba(8,10,25,.42));
+  background:linear-gradient(
+    to bottom,
+    transparent,
+    rgba(12,14,34,.16) 35%,
+    rgba(8,10,25,.42)
+  );
 }
 
-/* ECLÚMINA */
+/* ECLÚMINA EN LA HISTORIA */
 
 .story-character {
   position:absolute;
@@ -518,7 +576,12 @@ h1,h2,h3 {
   height:65px;
   max-width:100%;
   border-radius:50%;
-  background:radial-gradient(ellipse,#a58bff45,#a58bff18 45%,transparent 75%);
+  background:radial-gradient(
+    ellipse,
+    #a58bff45,
+    #a58bff18 45%,
+    transparent 75%
+  );
   filter:blur(13px);
 }
 
@@ -549,14 +612,34 @@ h1,h2,h3 {
   transform-origin:center bottom;
 }
 
-.expression-neutral .story-character-image {animation:characterBreathing 4s ease-in-out infinite;}
-.expression-happy .story-character-image {animation:happyMovement 1.5s ease-in-out infinite;}
-.expression-surprised .story-character-image {animation:surprisedMovement .65s ease-in-out 2;}
-.expression-serious .story-character-image {animation:seriousMovement 3s ease-in-out infinite;}
-.expression-sad .story-character-image {animation:sadMovement 3s ease-in-out infinite;}
-.expression-warm .story-character-image {animation:warmMovement 3s ease-in-out infinite;}
-.expression-curious .story-character-image {animation:curiousMovement 3s ease-in-out infinite;}
-.expression-delicate .story-character-image {animation:sadMovement 3s ease-in-out infinite;}
+.expression-neutral .story-character-image {
+  animation:characterBreathing 4s ease-in-out infinite;
+}
+
+.expression-happy .story-character-image {
+  animation:happyMovement 1.5s ease-in-out infinite;
+}
+
+.expression-surprised .story-character-image {
+  animation:surprisedMovement .65s ease-in-out 2;
+}
+
+.expression-serious .story-character-image {
+  animation:seriousMovement 3s ease-in-out infinite;
+}
+
+.expression-sad .story-character-image,
+.expression-delicate .story-character-image {
+  animation:sadMovement 3s ease-in-out infinite;
+}
+
+.expression-warm .story-character-image {
+  animation:warmMovement 3s ease-in-out infinite;
+}
+
+.expression-curious .story-character-image {
+  animation:curiousMovement 3s ease-in-out infinite;
+}
 
 @keyframes characterBreathing {
   0%,100% {transform:scale(1);}
@@ -613,7 +696,9 @@ h1,h2,h3 {
   margin-bottom:13px;
 }
 
-.dialogue-box {width:100%;}
+.dialogue-box {
+  width:100%;
+}
 
 .speaker {
   font-family:'Cinzel',serif;
@@ -648,7 +733,9 @@ h1,h2,h3 {
   gap:5px;
 }
 
-.choices .btn {font-size:12px;}
+.choices .btn {
+  font-size:12px;
+}
 
 /* FINAL */
 
@@ -681,26 +768,91 @@ h1,h2,h3 {
 /* RESPONSIVE */
 
 @media(max-width:750px) {
-  .screen {padding:25px 12px;}
-  .story-content {width:100%;}
-  .scene {aspect-ratio:4/3;min-height:360px;}
-  .story-character {height:72%;}
-  .story-character-image {max-width:55vw;}
-  .dialogue-area {padding:20px;}
-  .character-frame {height:42vh;}
-  .panel {padding:20px;}
+  .screen {
+    padding:25px 12px;
+  }
+
+  .story-content {
+    width:100%;
+  }
+
+  .scene {
+    aspect-ratio:4/3;
+    min-height:360px;
+  }
+
+  .story-character {
+    height:72%;
+  }
+
+  .story-character-image {
+    max-width:55vw;
+  }
+
+  .dialogue-area {
+    padding:20px;
+  }
+
+  .character-frame {
+    height:42vh;
+  }
+
+  .panel {
+    padding:20px;
+  }
 }
 
 @media(max-width:420px) {
-  .main-title {letter-spacing:4px;}
-  .btn {padding:12px 18px;}
-  .eyebrow {letter-spacing:2px;}
-  .scene {aspect-ratio:4/3;min-height:330px;}
-  .story-character {height:70%;}
-  .story-character-image {max-width:62vw;}
-  .dialogue-area {padding:17px;}
-  .dialogue {font-size:13px;}
-  .choices .btn {width:100%;margin:4px 0;}
+  .main-title {
+    letter-spacing:4px;
+  }
+
+  .btn {
+    padding:12px 18px;
+  }
+
+  .eyebrow {
+    letter-spacing:2px;
+  }
+
+  .scene {
+    aspect-ratio:4/3;
+    min-height:330px;
+  }
+
+  .story-character {
+    height:70%;
+  }
+
+  .story-character-image {
+    max-width:62vw;
+  }
+
+  .dialogue-area {
+    padding:17px;
+  }
+
+  .dialogue {
+    font-size:13px;
+  }
+
+  .choices .btn {
+    width:100%;
+    margin:4px 0;
+  }
+}
+
+/* ACCESIBILIDAD: REDUCIR MOVIMIENTO */
+
+@media(prefers-reduced-motion:reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    scroll-behavior:auto !important;
+    transition-duration:.01ms !important;
+  }
 }
 </style>
 </head>
@@ -844,7 +996,7 @@ h1,h2,h3 {
 
       <img
         class="character-image"
-        src="https://raw.githubusercontent.com/Eclumina/Eclumina-https-Ecl-mina.github.io-eclumin-navidad-2026/main/eclumina-Ecl%C3%BAmina%2C%20Emperatriz%20y%20Soberana%20Suprema.jpeg"
+        src="https://raw.githubusercontent.com/Eclumina/Eclumina-https-Ecl-mina.github.io-eclumin-A-oNuevo-2026-2027/main/eclumina-Ecl%C3%BAmina%2C%20Emperatriz%20y%20Soberana%20Suprema.jpeg"
         alt="Eclúmina, Emperatriz y Soberana Suprema de Eclúmin"
         onerror="showImageError(this,'imageError','eclumina-Eclúmina, Emperatriz y Soberana Suprema.jpeg')"
       >
@@ -886,7 +1038,7 @@ h1,h2,h3 {
 
         <img
           class="castle-image"
-          src="https://raw.githubusercontent.com/Eclumina/Eclumina-https-Ecl-mina.github.io-eclumin-navidad-2026/main/palacio-imperial.png"
+          src="https://raw.githubusercontent.com/Eclumina/Eclumina-https-Ecl-mina.github.io-eclumin-A-oNuevo-2026-2027/main/palacio-imperial.png"
           alt="Palacio Imperial de Eclúmin"
           onerror="showImageError(this,'castleFallback','palacio-imperial.png')"
         >
@@ -900,7 +1052,7 @@ h1,h2,h3 {
           <img
             class="story-character-image"
             id="storyCharacterImage"
-            src="https://raw.githubusercontent.com/Eclumina/Eclumina-https-Ecl-mina.github.io-eclumin-navidad-2026/main/eclumina-historia.png"
+            src="https://raw.githubusercontent.com/Eclumina/Eclumina-https-Ecl-mina.github.io-eclumin-A-oNuevo-2026-2027/main/eclumina-historia.png"
             alt="Eclúmina conversando con el visitante"
             onerror="showStoryImageError(this)"
           >
@@ -1016,7 +1168,9 @@ h1,h2,h3 {
 
     <p class="signature">Con cariño, Eclúmina.</p>
 
-    <p class="character-title">💙 Gracias por formar parte de Eclúmin 💙</p>
+    <p class="character-title">
+      💙 Gracias por formar parte de Eclúmin 💙
+    </p>
 
     <button class="btn" onclick="showScreen('menu')">
       Volver al inicio
@@ -1061,44 +1215,80 @@ h1,h2,h3 {
 
 <script>
 
-/* PARTÍCULAS DORADAS Y DESTELLOS */
+/* =========================================
+   CONFIGURACIÓN DE IMÁGENES
+========================================= */
+
+const IMAGE_BASE =
+  'https://raw.githubusercontent.com/Eclumina/Eclumina-https-Ecl-mina.github.io-eclumin-A-oNuevo-2026-2027/main/';
+
+const STORY_CHARACTER_IMAGES = {
+  neutral: IMAGE_BASE + 'eclumina-historia.png',
+
+  surprised: IMAGE_BASE + 'eclumina-sorpresa.png',
+
+  enthusiasm: IMAGE_BASE + 'eclumina-entusiasmo.png',
+
+  curious: IMAGE_BASE + 'eclumina-Curiosa.png',
+
+  warm: IMAGE_BASE + 'eclumina-calidez.png',
+
+  delicate: IMAGE_BASE + 'eclumina-mira%20m%C3%A1s%20delicada.png',
+
+  serene: IMAGE_BASE + 'eclumina-expresi%C3%B3n%20serena.png'
+};
+
+/* =========================================
+   PARTÍCULAS DORADAS Y DESTELLOS
+========================================= */
 
 const particles = document.getElementById('particles');
 
 const particleSymbols = ['✦','✧','⋆','✺','·','✨'];
 
 for(let i=0;i<65;i++) {
+
   const particle = document.createElement('span');
 
   particle.className = 'particle';
+
   particle.textContent =
-    particleSymbols[Math.floor(Math.random()*particleSymbols.length)];
+    particleSymbols[
+      Math.floor(Math.random()*particleSymbols.length)
+    ];
 
   particle.style.left = Math.random()*100+'%';
   particle.style.fontSize = (7+Math.random()*13)+'px';
   particle.style.animationDuration = (7+Math.random()*13)+'s';
   particle.style.animationDelay = (Math.random()*12)+'s';
+
   particle.style.color =
     Math.random()>.5 ? '#e9cf91' : '#c5b5ff';
 
   particles.appendChild(particle);
 }
 
-/* FUEGOS ARTIFICIALES */
+/* =========================================
+   FUEGOS ARTIFICIALES
+========================================= */
 
 const fireworks = document.getElementById('fireworks');
 
 function createFirework() {
+
   const firework = document.createElement('span');
 
   firework.className = 'firework';
+
   firework.style.left = (10+Math.random()*80)+'%';
   firework.style.top = (8+Math.random()*55)+'%';
   firework.style.animationDelay = (Math.random()*2)+'s';
 
   fireworks.appendChild(firework);
 
-  setTimeout(() => firework.remove(),4000);
+  setTimeout(() => {
+    firework.remove();
+  },4000);
 }
 
 for(let i=0;i<5;i++) {
@@ -1107,9 +1297,12 @@ for(let i=0;i<5;i++) {
 
 setInterval(createFirework,2800);
 
-/* ERRORES DE IMÁGENES */
+/* =========================================
+   ERRORES DE IMÁGENES
+========================================= */
 
 function showImageError(image,errorId,fileName) {
+
   image.style.display='none';
 
   const error=document.getElementById(errorId);
@@ -1122,14 +1315,17 @@ function showImageError(image,errorId,fileName) {
     error.style.display='flex';
   }
 
-  error.textContent=
+  error.textContent =
     'No se pudo cargar "'+fileName+
     '". Comprueba que el archivo exista en el repositorio y que su nombre y extensión sean correctos.';
 }
 
-/* ERROR DE IMAGEN DE ECLÚMINA */
+/* =========================================
+   ERROR DE IMAGEN DE ECLÚMINA
+========================================= */
 
 function showStoryImageError(image) {
+
   image.style.display='none';
 
   const error=document.getElementById('storyImageError');
@@ -1138,34 +1334,47 @@ function showStoryImageError(image) {
 
   error.hidden=false;
 
-  error.textContent=
+  error.textContent =
     'No se pudo cargar la imagen de Eclúmina. Comprueba que el archivo de la expresión correspondiente esté en el repositorio.';
 }
 
-/* CAMBIO DE PANTALLAS */
+/* =========================================
+   CAMBIO DE PANTALLAS
+========================================= */
 
 function showScreen(id) {
-  document.querySelectorAll('.screen').forEach(screen=>{
+
+  document.querySelectorAll('.screen').forEach(screen => {
     screen.classList.remove('active');
   });
 
   const target=document.getElementById(id);
 
-  if(target) target.classList.add('active');
+  if(target) {
+    target.classList.add('active');
+  }
 
-  window.scrollTo({top:0,behavior:'smooth'});
+  window.scrollTo({
+    top:0,
+    behavior:'smooth'
+  });
 }
 
-/* DATOS DEL VISITANTE */
+/* =========================================
+   DATOS DEL VISITANTE
+========================================= */
 
-let visitor={
+let visitor = {
   name:'Viajero',
   species:'visitante'
 };
 
-/* GUARDAR DATOS */
+/* =========================================
+   GUARDAR DATOS
+========================================= */
 
 function saveCharacter() {
+
   const nameInput=document.getElementById('characterName');
   const speciesInput=document.getElementById('characterSpecies');
 
@@ -1173,49 +1382,45 @@ function saveCharacter() {
   const species=speciesInput.value;
 
   if(!name || !/\p{L}/u.test(name)) {
+
     alert('Escribe un nombre válido antes de continuar.');
+
     nameInput.focus();
+
     return;
   }
 
   if(!species) {
+
     alert('Selecciona una especie antes de continuar.');
+
     speciesInput.focus();
+
     return;
   }
 
-  visitor={name,species};
+  visitor = {
+    name,
+    species
+  };
 
   showScreen('presentation');
 }
 
-/* PERSONALIZAR TEXTO */
+/* =========================================
+   PERSONALIZAR TEXTO
+========================================= */
 
 function personalizeText(text) {
+
   return text
     .replaceAll('{nombre}',visitor.name)
     .replaceAll('{especie}',visitor.species);
 }
 
-/* IMÁGENES DE ECLÚMINA */
-
-const STORY_CHARACTER_IMAGES = {
-  neutral:'https://raw.githubusercontent.com/Eclumina/Eclumina-https-Ecl-mina.github.io-eclumin-navidad-2026/main/eclumina-historia.png',
-
-  surprised:'https://raw.githubusercontent.com/Eclumina/Eclumina-https-Ecl-mina.github.io-eclumin-navidad-2026/main/eclumina-sorpresa.png',
-
-  enthusiasm:'https://raw.githubusercontent.com/Eclumina/Eclumina-https-Ecl-mina.github.io-eclumin-navidad-2026/main/eclumina-entusiasmo.png',
-
-  curious:'https://raw.githubusercontent.com/Eclumina/Eclumina-https-Ecl-mina.github.io-eclumin-navidad-2026/main/eclumina-Curiosa.png',
-
-  warm:'https://raw.githubusercontent.com/Eclumina/Eclumina-https-Ecl-mina.github.io-eclumin-navidad-2026/main/eclumina-calidez.png',
-
-  delicate:'https://raw.githubusercontent.com/Eclumina/Eclumina-https-Ecl-mina.github.io-eclumin-navidad-2026/main/eclumina-mira%20m%C3%A1s%20delicada.png',
-
-  serene:'https://raw.githubusercontent.com/Eclumina/Eclumina-https-Ecl-mina.github.io-eclumin-navidad-2026/main/eclumina-expresi%C3%B3n%20serena.png'
-};
-
-/* EXPRESIONES */
+/* =========================================
+   EXPRESIONES DE ECLÚMINA
+========================================= */
 
 const expressions = {
 
@@ -1263,14 +1468,20 @@ const expressions = {
 
 };
 
-/* CAMBIAR EXPRESIÓN */
+/* =========================================
+   CAMBIAR EXPRESIÓN
+========================================= */
 
 function setExpression(expressionName) {
+
   const character=document.getElementById('storyCharacter');
+
   const characterImage=document.getElementById('storyCharacterImage');
+
   const error=document.getElementById('storyImageError');
 
-  const expression=expressions[expressionName] || expressions.neutral;
+  const expression =
+    expressions[expressionName] || expressions.neutral;
 
   character.classList.remove(
     'expression-neutral',
@@ -1284,27 +1495,37 @@ function setExpression(expressionName) {
 
   character.classList.add(expression.className);
 
-  if(characterImage.dataset.expression!==expressionName) {
+  if(characterImage.dataset.expression !== expressionName) {
+
     characterImage.style.display='block';
+
     error.hidden=true;
+
     characterImage.dataset.expression=expressionName;
+
     characterImage.src=expression.image;
   }
 
   characterImage.alt='Eclúmina: '+expressionName+'.';
 
-  document.getElementById('expressionCaption').textContent=
+  document.getElementById('expressionCaption').textContent =
     expression.caption;
 }
 
-/* INICIAR HISTORIA */
+/* =========================================
+   INICIAR HISTORIA
+========================================= */
 
 function beginStory() {
+
   showScreen('story');
+
   renderScene('arrival');
 }
 
-/* ESCENAS INTERACTIVAS */
+/* =========================================
+   ESCENAS INTERACTIVAS
+========================================= */
 
 const scenes = {
 
@@ -1312,10 +1533,19 @@ const scenes = {
     label:'El reino de Eclúmin',
     expression:'surprised',
     speaker:'Eclúmina',
-    text:'Vaya... parece que tenemos una visita inesperada.\n\nBienvenido a Eclúmin, {nombre}. Has llegado en una noche bastante especial.',
+
+    text:
+      'Vaya... parece que tenemos una visita inesperada.\n\nBienvenido a Eclúmin, {nombre}. Has llegado en una noche bastante especial.',
+
     choices:[
-      {text:'¡Es un lugar precioso!',next:'beautiful'},
-      {text:'¿Dónde estoy exactamente?',next:'where'}
+      {
+        text:'¡Es un lugar precioso!',
+        next:'beautiful'
+      },
+      {
+        text:'¿Dónde estoy exactamente?',
+        next:'where'
+      }
     ]
   },
 
@@ -1323,10 +1553,19 @@ const scenes = {
     label:'El reino de Eclúmin',
     expression:'enthusiasm',
     speaker:'Eclúmina',
-    text:'Me alegra que te guste, {nombre}. Este lugar guarda innumerables historias, y cada rincón tiene algo que contar.',
+
+    text:
+      'Me alegra que te guste, {nombre}. Este lugar guarda innumerables historias, y cada rincón tiene algo que contar.',
+
     choices:[
-      {text:'¿Qué clase de historias?',next:'universe'},
-      {text:'¿Tú eres la encargada de este lugar?',next:'sovereign'}
+      {
+        text:'¿Qué clase de historias?',
+        next:'universe'
+      },
+      {
+        text:'¿Tú eres la encargada de este lugar?',
+        next:'sovereign'
+      }
     ]
   },
 
@@ -1334,10 +1573,19 @@ const scenes = {
     label:'El reino de Eclúmin',
     expression:'curious',
     speaker:'Eclúmina',
-    text:'Te encuentras en Eclúmin, un universo donde distintos mundos, seres e historias coexisten. Un lugar que nunca deja de transformarse.\n\nY por lo que veo, tú eres {especie}, ¿verdad?',
+
+    text:
+      'Te encuentras en Eclúmin, un universo donde distintos mundos, seres e historias coexisten. Un lugar que nunca deja de transformarse.\n\nY por lo que veo, tú eres {especie}, ¿verdad?',
+
     choices:[
-      {text:'¿Y tú eres la encargada de todo esto?',next:'sovereign'},
-      {text:'Me gustaría conocer esos mundos.',next:'worlds'}
+      {
+        text:'¿Y tú eres la encargada de todo esto?',
+        next:'sovereign'
+      },
+      {
+        text:'Me gustaría conocer esos mundos.',
+        next:'worlds'
+      }
     ]
   },
 
@@ -1345,10 +1593,19 @@ const scenes = {
     label:'Un universo de posibilidades',
     expression:'warm',
     speaker:'Eclúmina',
-    text:'Existen mundos distintos, personajes con sus propias historias y lugares que quizá todavía no has descubierto.\n\nY aunque cada uno tiene su propia esencia, todos forman parte de algo mucho más grande.',
+
+    text:
+      'Existen mundos distintos, personajes con sus propias historias y lugares que quizá todavía no has descubierto.\n\nY aunque cada uno tiene su propia esencia, todos forman parte de algo mucho más grande.',
+
     choices:[
-      {text:'¿Y tú eres la encargada de todo esto?',next:'sovereign'},
-      {text:'Me gustaría conocer esos mundos.',next:'worlds'}
+      {
+        text:'¿Y tú eres la encargada de todo esto?',
+        next:'sovereign'
+      },
+      {
+        text:'Me gustaría conocer esos mundos.',
+        next:'worlds'
+      }
     ]
   },
 
@@ -1356,10 +1613,19 @@ const scenes = {
     label:'La soberana de Eclúmin',
     expression:'serene',
     speaker:'Eclúmina',
-    text:'Soy Eclúmina, Emperatriz y Soberana Suprema de este universo. Eclúmin es mi esencia, y su existencia está ligada a la mía.',
+
+    text:
+      'Soy Eclúmina, Emperatriz y Soberana Suprema de este universo. Eclúmin es mi esencia, y su existencia está ligada a la mía.',
+
     choices:[
-      {text:'Es un honor conocerte.',next:'newyear'},
-      {text:'Me gustaría conocer más de Eclúmin.',next:'worlds'}
+      {
+        text:'Es un honor conocerte.',
+        next:'newyear'
+      },
+      {
+        text:'Me gustaría conocer más de Eclúmin.',
+        next:'worlds'
+      }
     ]
   },
 
@@ -1367,9 +1633,15 @@ const scenes = {
     label:'Un universo de posibilidades',
     expression:'enthusiasm',
     speaker:'Eclúmina',
-    text:'Entonces espero que tengas curiosidad, {nombre}. Aquí siempre habrá algo nuevo por descubrir. Después de todo, una historia nunca termina cuando aparece una nueva puerta.',
+
+    text:
+      'Entonces espero que tengas curiosidad, {nombre}. Aquí siempre habrá algo nuevo por descubrir. Después de todo, una historia nunca termina cuando aparece una nueva puerta.',
+
     choices:[
-      {text:'Quiero seguir descubriendo.',next:'newyear'}
+      {
+        text:'Quiero seguir descubriendo.',
+        next:'newyear'
+      }
     ]
   },
 
@@ -1377,10 +1649,19 @@ const scenes = {
     label:'Una noche especial',
     expression:'warm',
     speaker:'Eclúmina',
-    text:'Pero dejemos las presentaciones por un momento. Hoy no es una noche cualquiera.\n\nEstamos a punto de despedir un año y recibir uno nuevo. Una noche en la que las luces iluminan el cielo y cada persona guarda, a su manera, un deseo para lo que está por venir.',
+
+    text:
+      'Pero dejemos las presentaciones por un momento. Hoy no es una noche cualquiera.\n\nEstamos a punto de despedir un año y recibir uno nuevo. Una noche en la que las luces iluminan el cielo y cada persona guarda, a su manera, un deseo para lo que está por venir.',
+
     choices:[
-      {text:'¡Me encantan las celebraciones!',next:'celebration'},
-      {text:'¿Qué significa esta fecha para ti?',next:'meaning'}
+      {
+        text:'¡Me encantan las celebraciones!',
+        next:'celebration'
+      },
+      {
+        text:'¿Qué significa esta fecha para ti?',
+        next:'meaning'
+      }
     ]
   },
 
@@ -1388,9 +1669,15 @@ const scenes = {
     label:'La celebración de Eclúmin',
     expression:'enthusiasm',
     speaker:'Eclúmina',
-    text:'¡Ja, ja! Veo que tienes entusiasmo, {nombre}.\n\nEn Eclúmin también nos preparamos para recibir este nuevo ciclo. Hay luces, música, fuegos artificiales y muchas razones para compartir un momento especial.',
+
+    text:
+      '¡Ja, ja! Veo que tienes entusiasmo, {nombre}.\n\nEn Eclúmin también nos preparamos para recibir este nuevo ciclo. Hay luces, música, fuegos artificiales y muchas razones para compartir un momento especial.',
+
     choices:[
-      {text:'¡Quiero verlo todo!',next:'memories'}
+      {
+        text:'¡Quiero verlo todo!',
+        next:'memories'
+      }
     ]
   },
 
@@ -1398,10 +1685,19 @@ const scenes = {
     label:'El significado de un nuevo comienzo',
     expression:'serene',
     speaker:'Eclúmina',
-    text:'Para mí, esta fecha representa mucho más que cambiar un número en el calendario.\n\nEs una oportunidad para detenernos un instante, mirar el camino recorrido y reconocer que, a pesar de todo, seguimos aquí.',
+
+    text:
+      'Para mí, esta fecha representa mucho más que cambiar un número en el calendario.\n\nEs una oportunidad para detenernos un instante, mirar el camino recorrido y reconocer que, a pesar de todo, seguimos aquí.',
+
     choices:[
-      {text:'¿Y qué piensas del año que termina?',next:'past'},
-      {text:'¿Qué esperas del nuevo año?',next:'future'}
+      {
+        text:'¿Y qué piensas del año que termina?',
+        next:'past'
+      },
+      {
+        text:'¿Qué esperas del nuevo año?',
+        next:'future'
+      }
     ]
   },
 
@@ -1409,10 +1705,19 @@ const scenes = {
     label:'Los recuerdos del camino',
     expression:'delicate',
     speaker:'Eclúmina',
-    text:'Cada año deja algo en nosotros. Hay momentos que nos hacen sonreír, otros que preferiríamos olvidar y algunos que todavía intentamos comprender.\n\nPero incluso las experiencias difíciles pueden enseñarnos algo sobre nosotros mismos.',
+
+    text:
+      'Cada año deja algo en nosotros. Hay momentos que nos hacen sonreír, otros que preferiríamos olvidar y algunos que todavía intentamos comprender.\n\nPero incluso las experiencias difíciles pueden enseñarnos algo sobre nosotros mismos.',
+
     choices:[
-      {text:'Es cierto. No todo fue sencillo.',next:'memories'},
-      {text:'Quiero pensar en lo que viene.',next:'future'}
+      {
+        text:'Es cierto. No todo fue sencillo.',
+        next:'memories'
+      },
+      {
+        text:'Quiero pensar en lo que viene.',
+        next:'future'
+      }
     ]
   },
 
@@ -1420,9 +1725,15 @@ const scenes = {
     label:'Lo que está por venir',
     expression:'curious',
     speaker:'Eclúmina',
-    text:'Espero que el nuevo año traiga oportunidades, descubrimientos y momentos que valga la pena recordar.\n\nPero también deseo que cada persona aprenda a tratarse con paciencia. No hay necesidad de tener toda la vida resuelta desde el primer día.',
+
+    text:
+      'Espero que el nuevo año traiga oportunidades, descubrimientos y momentos que valga la pena recordar.\n\nPero también deseo que cada persona aprenda a tratarse con paciencia. No hay necesidad de tener toda la vida resuelta desde el primer día.',
+
     choices:[
-      {text:'Me gustaría recordar eso.',next:'memories'}
+      {
+        text:'Me gustaría recordar eso.',
+        next:'memories'
+      }
     ]
   },
 
@@ -1430,10 +1741,19 @@ const scenes = {
     label:'Un año de historias',
     expression:'warm',
     speaker:'Eclúmina',
-    text:'¿Sabes? A veces nos concentramos tanto en lo que nos falta por conseguir que olvidamos todo lo que hemos recorrido.\n\nQuizá no cumpliste todos tus propósitos. Quizá las cosas tomaron un rumbo diferente al que imaginabas. Y eso no significa que hayas fracasado.\n\nTambién mereces reconocer tus pequeños avances.',
+
+    text:
+      '¿Sabes? A veces nos concentramos tanto en lo que nos falta por conseguir que olvidamos todo lo que hemos recorrido.\n\nQuizá no cumpliste todos tus propósitos. Quizá las cosas tomaron un rumbo diferente al que imaginabas. Y eso no significa que hayas fracasado.\n\nTambién mereces reconocer tus pequeños avances.',
+
     choices:[
-      {text:'Nunca lo había pensado así.',next:'reflection'},
-      {text:'¿Y si tengo miedo de comenzar otra vez?',next:'fear'}
+      {
+        text:'Nunca lo había pensado así.',
+        next:'reflection'
+      },
+      {
+        text:'¿Y si tengo miedo de comenzar otra vez?',
+        next:'fear'
+      }
     ]
   },
 
@@ -1441,9 +1761,15 @@ const scenes = {
     label:'Los nuevos comienzos',
     expression:'delicate',
     speaker:'Eclúmina',
-    text:'Es comprensible sentir miedo ante lo desconocido, {nombre}.\n\nComenzar de nuevo no significa que debas olvidar lo vivido. Puedes llevar contigo tus aprendizajes, tus recuerdos y todo aquello que te ha ayudado a convertirte en quien eres.\n\nNo tienes que avanzar de golpe. Un paso también cuenta.',
+
+    text:
+      'Es comprensible sentir miedo ante lo desconocido, {nombre}.\n\nComenzar de nuevo no significa que debas olvidar lo vivido. Puedes llevar contigo tus aprendizajes, tus recuerdos y todo aquello que te ha ayudado a convertirte en quien eres.\n\nNo tienes que avanzar de golpe. Un paso también cuenta.',
+
     choices:[
-      {text:'Gracias, necesitaba escuchar eso.',next:'reflection'}
+      {
+        text:'Gracias, necesitaba escuchar eso.',
+        next:'reflection'
+      }
     ]
   },
 
@@ -1451,12 +1777,27 @@ const scenes = {
     label:'Una pausa antes de medianoche',
     expression:'warm',
     speaker:'Eclúmina',
-    text:'Me alegra que hayamos podido compartir esta conversación, {nombre}.\n\nAntes de que termine esta noche, quisiera preguntarte algo: si pudieras pedir un deseo para este nuevo año, ¿qué sería?',
+
+    text:
+      'Me alegra que hayamos podido compartir esta conversación, {nombre}.\n\nAntes de que termine esta noche, quisiera preguntarte algo: si pudieras pedir un deseo para este nuevo año, ¿qué sería?',
+
     choices:[
-      {text:'Ser feliz y encontrar tranquilidad.',next:'wish'},
-      {text:'Cumplir mis sueños y metas.',next:'wish'},
-      {text:'Que las personas que quiero estén bien.',next:'wish'},
-      {text:'Tener la oportunidad de empezar de nuevo.',next:'wish'}
+      {
+        text:'Ser feliz y encontrar tranquilidad.',
+        next:'wish'
+      },
+      {
+        text:'Cumplir mis sueños y metas.',
+        next:'wish'
+      },
+      {
+        text:'Que las personas que quiero estén bien.',
+        next:'wish'
+      },
+      {
+        text:'Tener la oportunidad de empezar de nuevo.',
+        next:'wish'
+      }
     ]
   },
 
@@ -1464,9 +1805,15 @@ const scenes = {
     label:'Un deseo para el nuevo año',
     expression:'enthusiasm',
     speaker:'Eclúmina',
-    text:'Es un deseo muy especial.\n\nOjalá encuentres motivos para sonreír, fuerza para afrontar los días difíciles y personas con quienes puedas compartir tanto tus alegrías como tus preocupaciones.\n\nY recuerda: tus sueños merecen esfuerzo, pero tú también mereces descansar durante el camino.',
+
+    text:
+      'Es un deseo muy especial.\n\nOjalá encuentres motivos para sonreír, fuerza para afrontar los días difíciles y personas con quienes puedas compartir tanto tus alegrías como tus preocupaciones.\n\nY recuerda: tus sueños merecen esfuerzo, pero tú también mereces descansar durante el camino.',
+
     choices:[
-      {text:'¿Tienes algún deseo para mí?',next:'farewell'}
+      {
+        text:'¿Tienes algún deseo para mí?',
+        next:'farewell'
+      }
     ]
   },
 
@@ -1474,20 +1821,30 @@ const scenes = {
     label:'Antes de despedir el año',
     expression:'warm',
     speaker:'Eclúmina',
-    text:'Por supuesto, {nombre}.\n\nDeseo que nunca pierdas tu esencia, que encuentres la valentía para perseguir aquello que te importa y que no olvides lo mucho que puede significar tu presencia en la vida de alguien.\n\nY, sobre todo, deseo que este nuevo capítulo te permita descubrir nuevas razones para seguir adelante.\n\nAhora sí... ¡creo que ha llegado el momento de recibir el nuevo año!',
+
+    text:
+      'Por supuesto, {nombre}.\n\nDeseo que nunca pierdas tu esencia, que encuentres la valentía para perseguir aquello que te importa y que no olvides lo mucho que puede significar tu presencia en la vida de alguien.\n\nY, sobre todo, deseo que este nuevo capítulo te permita descubrir nuevas razones para seguir adelante.\n\nAhora sí... ¡creo que ha llegado el momento de recibir el nuevo año!',
+
     choices:[
-      {text:'¡Feliz Año Nuevo, Eclúmina!',next:'final'}
+      {
+        text:'¡Feliz Año Nuevo, Eclúmina!',
+        next:'final'
+      }
     ]
   }
 
 };
 
-/* MOSTRAR ESCENA */
+/* =========================================
+   MOSTRAR ESCENA
+========================================= */
 
 function renderScene(sceneId) {
 
   if(sceneId==='final') {
+
     showScreen('final');
+
     return;
   }
 
@@ -1495,9 +1852,14 @@ function renderScene(sceneId) {
 
   if(!scene) return;
 
-  document.getElementById('sceneLabel').textContent=scene.label;
-  document.getElementById('speaker').textContent=scene.speaker;
-  document.getElementById('dialogue').textContent=personalizeText(scene.text);
+  document.getElementById('sceneLabel').textContent =
+    scene.label;
+
+  document.getElementById('speaker').textContent =
+    scene.speaker;
+
+  document.getElementById('dialogue').textContent =
+    personalizeText(scene.text);
 
   setExpression(scene.expression);
 
@@ -1505,15 +1867,22 @@ function renderScene(sceneId) {
 
   choices.innerHTML='';
 
-  scene.choices.forEach(choice=>{
+  scene.choices.forEach(choice => {
+
     const button=document.createElement('button');
 
     button.className='btn';
+
+    button.type='button';
+
     button.textContent=choice.text;
 
-    button.onclick=()=>renderScene(choice.next);
+    button.onclick=() => {
+      renderScene(choice.next);
+    };
 
     choices.appendChild(button);
+
   });
 
 }
